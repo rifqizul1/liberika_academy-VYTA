@@ -1,0 +1,9 @@
+# Satu kelas per baris. URUTAN = id kelas YOLO (0, 1, 2, ...).
+# Gunakan huruf kecil dan _ (sama dengan kunci di app/nutrition_data.json).
+# Jangan ubah urutan setelah mulai memberi label; tambahkan kelas baru di bagian bawah.
+nasi_putih
+ayam_goreng
+tempe_goreng
+tahu_goreng
+telur_dadar
+sayur_hijau

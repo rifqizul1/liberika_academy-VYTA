@@ -1,0 +1,16 @@
+<View>
+  <Header value="Beri polygon pada SETIAP makanan di nampan (jangan sertakan piring/nampan)"/>
+  <Image name="image" value="$image" zoom="true" zoomControl="true" rotateControl="false"/>
+
+  <PolygonLabels name="label" toName="image" strokeWidth="2" pointSize="small" opacity="0.35">
+    <Label value="nasi_putih" background="#2E7D4F" hotkey="1"/>
+    <Label value="ayam_goreng" background="#D67828" hotkey="2"/>
+    <Label value="tempe_goreng" background="#3C6EBE" hotkey="3"/>
+    <Label value="tahu_goreng" background="#B43C5A" hotkey="4"/>
+    <Label value="telur_dadar" background="#785AAA" hotkey="5"/>
+    <Label value="sayur_hijau" background="#1E96A0" hotkey="6"/>
+  </PolygonLabels>
+
+  <Header value="Opsional: berat sebenarnya (gram) hasil timbangan, isi setelah memilih polygon"/>
+  <Number name="berat_g" toName="image" perRegion="true" min="0" max="3000" step="1"/>
+</View>
