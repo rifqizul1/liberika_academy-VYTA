@@ -1,0 +1,13 @@
+# Virtual environments
+.venv/
+.venv-ls/
+__pycache__/
+
+# Hasil ekspor Label Studio dan dataset (besar, dibuat ulang oleh export_to_yolo.py)
+export.json
+dataset/
+dataset.zip
+
+# Bobot model
+*.pt
+app/nutrition_data.json.bak
