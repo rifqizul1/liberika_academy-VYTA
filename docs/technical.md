@@ -17,9 +17,10 @@ dipakai untuk memperkirakan berat (gram), lalu berat dikalikan nilai gizi per 10
 3. [Instalasi dan menjalankan (command line)](#3-instalasi-dan-menjalankan-command-line)
 4. [Konfigurasi](#4-konfigurasi)
 5. [API](#5-api)
-6. [Perkiraan berat](#6-perkiraan-berat)
-7. [Database gizi](#7-database-gizi)
-8. [Alur pelatihan model](#8-alur-pelatihan-model)
+6. [Penilaian kecukupan makan siang MBG](#6-penilaian-kecukupan-makan-siang-mbg)
+7. [Perkiraan berat](#7-perkiraan-berat)
+8. [Database gizi](#8-database-gizi)
+9. [Alur pelatihan model](#9-alur-pelatihan-model)
 
 ---
 
@@ -35,7 +36,7 @@ HP/browser ──POST /analyze (foto)──► FastAPI (app/main.py)
            ◄──JSON (items, total, image_base64)──
 ```
 
-Frontend adalah satu file statis (`app/static/index.html`) tanpa build step.
+Frontend adalah aplikasi web statis tanpa build step (`app/static/index.html`, `app.css`, `app.js`), mengikuti desain di canvas "VYTA Mobile App". Riwayat, dashboard, dan profil disimpan di `localStorage` browser, bukan di server.
 
 ## 2. Struktur repository
 
@@ -43,7 +44,10 @@ Frontend adalah satu file statis (`app/static/index.html`) tanpa build step.
 app/
   main.py                 server FastAPI + inferensi + perhitungan gizi
   nutrition_data.json     database gizi, alias, porsi rujukan
-  static/index.html       antarmuka web (mobile-friendly, bisa membuka kamera)
+  static/index.html       kerangka halaman
+  static/app.js           layar aplikasi: beranda, scan, pengenalan, porsi, analisis, riwayat, dashboard, profil
+  static/app.css          gaya (design system VYTA)
+  static/logo_liberika_academy.png  logo untuk kredit pengembang (Beranda dan Profil)
 labelstudio/
   README.md               panduan pelabelan
   classes.txt             daftar kelas (urutan = id kelas YOLO)
@@ -76,6 +80,8 @@ Python 3.11/3.12 direkomendasikan (kompatibilitas wheel PyTorch).
 | Variabel | Bawaan | Fungsi |
 |---|---|---|
 | `MODEL_PATH` | `yolov8n-seg.pt` | Bobot model. Bawaan = model COCO (diunduh otomatis); pakai `models/best.pt` untuk model hasil training |
+| `DATASET_INBOX` | `dataset_inbox/` | Folder penyimpanan foto menu baru / makanan tak dikenal untuk dilabel |
+| `AUTO_SAVE_UNKNOWN` | `0` untuk model COCO bawaan, `1` untuk model sendiri | Simpan otomatis foto yang berisi label tanpa data gizi |
 | `CONF` | `0.25` | Ambang confidence deteksi |
 
 ```bash
@@ -88,6 +94,8 @@ export MODEL_PATH=models/best.pt   # PowerShell: $env:MODEL_PATH="models/best.pt
 |---|---|---|
 | `GET` | `/` | Antarmuka web |
 | `GET` | `/health` | `{"status": "ok", "model": "<MODEL_PATH>"}` |
+| `GET` | `/foods` | Database gizi: `id`, `nama`, `per_100g`, `default_portion_g` per makanan. Dipakai UI untuk koreksi label, tambah makanan, dan hitung ulang porsi |
+| `POST` | `/dataset/new-menu` | `multipart/form-data`: `file` (foto), `names` (nama menu, dipisah koma, maks 5), `note` (opsional). Menyimpan foto ke `DATASET_INBOX` untuk dilabel. 422 bila `names` kosong |
 | `POST` | `/analyze` | `multipart/form-data`, field `file` (gambar) |
 
 Contoh:
@@ -98,8 +106,9 @@ curl -F "file=@nampan.jpg" http://localhost:8000/analyze
 Respons `/analyze`:
 ```json
 {
+  "saved_for_dataset": false,
   "items": [
-    {"id": "nasi_putih", "nama": "Nasi putih", "berat_g": 175, "confidence": 0.91,
+    {"id": "nasi_putih", "nama": "White rice", "berat_g": 175, "color": "#2e7d4f", "confidence": 0.91,
      "kcal": 227.5, "carb_g": 49.4, "protein_g": 4.7, "fat_g": 0.5, "fiber_g": 0.7}
   ],
   "total": {"berat_g": 175, "kcal": 227.5, "carb_g": 49.4, "protein_g": 4.7, "fat_g": 0.5, "fiber_g": 0.7},
@@ -112,7 +121,20 @@ Respons `/analyze`:
 `tidak_ada_di_database` berisi label yang terdeteksi model tetapi tidak punya entri di `nutrition_data.json`.
 Gambar yang tidak valid menghasilkan HTTP 400.
 
-## 6. Perkiraan berat
+## 6. Penilaian kecukupan makan siang MBG
+
+VYTA hanya menilai **satu porsi makan siang MBG** (satu catatan per hari sekolah). Logika ada di `app/static/app.js`.
+
+1. **AKG harian** diambil dari tabel PMK 28/2019 menurut usia dan jenis kelamin di Profil.
+2. **Koreksi berat badan**: AKG × (berat aktual ÷ berat acuan AKG), dibatasi 0,75–1,25.
+3. **Target makan siang = 30–35% AKG harian**, sesuai standar porsi makan siang MBG dari BGN.
+4. Status per zat gizi: `meets` (≥ 30%), `almost` (27–30%), `below` (< 27%), `above` (energi/lemak > 45%). Lemak rendah tidak dihitung sebagai masalah.
+5. Status keseluruhan: *Meets* bila tidak ada `below`/`above`, *Almost* bila hanya ada `almost`, selain itu *Does not meet*.
+6. Pesan dan saran disesuaikan peran (siswa, orang tua, sekolah). Peran sekolah bisa menyalin laporan teks untuk dapur MBG (SPPG).
+
+Riwayat, dashboard, dan profil disimpan di `localStorage` browser.
+
+## 7. Perkiraan berat
 
 ```
 area_ratio = luas_masker / luas_gambar        (tanpa masker: luas_kotak × 0.7)
@@ -124,7 +146,7 @@ gram       = default_portion_g × faktor
 `labelstudio/calibrate_portions.py` (median per kelas, minimal 5 contoh). Hanya valid bila jarak/tinggi kamera
 konsisten; metode berbasis depth atau objek referensi direncanakan untuk fase berikutnya.
 
-## 7. Database gizi
+## 8. Database gizi
 
 `app/nutrition_data.json`:
 ```json
@@ -144,7 +166,7 @@ konsisten; metode berbasis depth atau objek referensi direncanakan untuk fase be
 Nama kelas model dinormalisasi (huruf kecil, spasi → `_`), lalu dipetakan lewat `aliases` sebelum dicari di
 `foods`. Cek kecocokan dengan `python check_classes.py models/best.pt`.
 
-## 8. Alur pelatihan model
+## 9. Alur pelatihan model
 
 1. **Label** di Label Studio (polygon + `berat_g` opsional) — [labelstudio/README.md](../labelstudio/README.md)
 2. **Ekspor** JSON (bukan JSON-MIN) → `python labelstudio/export_to_yolo.py export.json --images-dir <folder foto>`

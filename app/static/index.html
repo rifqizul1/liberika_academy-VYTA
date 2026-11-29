@@ -1,130 +1,19 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hitung Gizi Nampan</title>
-<style>
-  :root { --ink:#1c2a22; --muted:#5d6b62; --line:#d9e1db; --bg:#fafbf9; --surface:#eef3ee; --accent:#2f7d4f; --accent-ink:#fff; --warn:#8a5a00; }
-  @media (prefers-color-scheme: dark) {
-    :root { --ink:#e8efe9; --muted:#a2b0a6; --line:#2e3b33; --bg:#121815; --surface:#1b241f; --accent:#5ec283; --accent-ink:#0d1a12; --warn:#e3b659; }
-  }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height:1.5; }
-  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
-  h1 { font-size: 1.4rem; margin: 0 0 4px; }
-  p.sub { margin: 0 0 20px; color: var(--muted); }
-  .pick { display:block; border:2px dashed var(--line); border-radius:12px; padding:28px 16px; text-align:center; background:var(--surface); cursor:pointer; }
-  .pick:focus-within { outline:3px solid var(--accent); outline-offset:2px; }
-  .pick input { position:absolute; opacity:0; width:1px; height:1px; }
-  img#preview, img#result { width:100%; border-radius:10px; margin-top:16px; display:none; }
-  button { width:100%; margin-top:16px; padding:14px; font-size:1rem; font-weight:600; border:0; border-radius:10px; background:var(--accent); color:var(--accent-ink); cursor:pointer; }
-  button:disabled { opacity:.5; cursor:default; }
-  button:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
-  .status { margin-top:12px; color:var(--muted); min-height:1.5em; }
-  .status.error { color:#b3261e; }
-  .tablewrap { overflow-x:auto; margin-top:16px; }
-  table { width:100%; border-collapse:collapse; font-size:.92rem; }
-  th, td { text-align:right; padding:8px 6px; border-bottom:1px solid var(--line); white-space:nowrap; }
-  th:first-child, td:first-child { text-align:left; white-space:normal; }
-  tfoot td { font-weight:700; border-top:2px solid var(--ink); }
-  .note { margin-top:14px; font-size:.85rem; color:var(--warn); }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7c5cc4">
+<title>VYTA · Food nutrition analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
-<main>
-  <h1>Hitung gizi nampan makanan</h1>
-  <p class="sub">Foto nampan dari atas, lalu ketuk Analisis.</p>
-
-  <label class="pick">
-    <input id="file" type="file" accept="image/*" capture="environment">
-    <span id="pickText">Ketuk untuk memotret atau memilih gambar</span>
-  </label>
-  <img id="preview" alt="Pratinjau foto">
-  <button id="go" disabled>Analisis</button>
-  <div id="status" class="status" role="status"></div>
-
-  <img id="result" alt="Hasil deteksi makanan">
-  <div class="tablewrap" id="tablewrap"></div>
-  <p class="note" id="note"></p>
-</main>
-
-<script>
-const $ = (id) => document.getElementById(id);
-const fileInput = $("file"), go = $("go"), statusEl = $("status");
-let selected = null;
-
-fileInput.addEventListener("change", () => {
-  selected = fileInput.files[0] || null;
-  if (!selected) return;
-  $("preview").src = URL.createObjectURL(selected);
-  $("preview").style.display = "block";
-  $("pickText").textContent = "Ganti foto";
-  $("result").style.display = "none";
-  $("tablewrap").replaceChildren();
-  $("note").textContent = "";
-  go.disabled = false;
-  setStatus("");
-});
-
-function setStatus(msg, isError) {
-  statusEl.textContent = msg;
-  statusEl.className = "status" + (isError ? " error" : "");
-}
-
-function cell(tag, text) {
-  const el = document.createElement(tag);
-  el.textContent = text;
-  return el;
-}
-
-function renderTable(data) {
-  const cols = [["nama","Makanan"],["berat_g","Berat (g)"],["kcal","Kalori (kkal)"],
-    ["carb_g","Karbo (g)"],["protein_g","Protein (g)"],["fat_g","Lemak (g)"],["fiber_g","Serat (g)"]];
-  const table = document.createElement("table");
-  const thead = table.createTHead().insertRow();
-  cols.forEach(([, label]) => thead.appendChild(cell("th", label)));
-  const tbody = table.createTBody();
-  data.items.forEach((it) => {
-    const row = tbody.insertRow();
-    cols.forEach(([k]) => row.appendChild(cell("td", it[k])));
-  });
-  const foot = table.createTFoot().insertRow();
-  foot.appendChild(cell("td", "Total"));
-  cols.slice(1).forEach(([k]) => foot.appendChild(cell("td", data.total[k])));
-  $("tablewrap").replaceChildren(table);
-}
-
-go.addEventListener("click", async () => {
-  if (!selected) return;
-  go.disabled = true;
-  setStatus("Menganalisis foto...");
-  try {
-    const fd = new FormData();
-    fd.append("file", selected);
-    const res = await fetch("/analyze", { method: "POST", body: fd });
-    if (!res.ok) throw new Error((await res.json()).detail || "Server menolak permintaan.");
-    const data = await res.json();
-
-    $("result").src = "data:image/jpeg;base64," + data.image_base64;
-    $("result").style.display = "block";
-
-    if (data.items.length === 0) {
-      setStatus("Tidak ada makanan yang dikenali. Coba foto dari atas dengan cahaya lebih terang.", true);
-    } else {
-      setStatus("");
-      renderTable(data);
-    }
-    const extra = data.tidak_ada_di_database.length
-      ? " Terdeteksi tetapi belum ada di database: " + data.tidak_ada_di_database.join(", ") + "."
-      : "";
-    $("note").textContent = data.catatan + extra;
-  } catch (e) {
-    setStatus("Gagal menganalisis: " + e.message, true);
-  } finally {
-    go.disabled = false;
-  }
-});
-</script>
+<div class="app" id="app">
+  <noscript><p style="padding:24px">VYTA needs JavaScript. Enable JavaScript in your browser, then reload the page.</p></noscript>
+</div>
+<script src="/static/app.js"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # VYTA 🍱📸
 
-**Aplikasi yang menghitung perkiraan gizi makanan di nampan hanya dari satu foto.**
+**Aplikasi yang memeriksa apakah makan siang MBG (Makan Bergizi Gratis) di sekolah sudah memenuhi kebutuhan gizi, hanya dari satu foto nampan.**
 
 Panduan ini dibuat untuk pemula yang memakai **Windows**. Ikuti langkahnya **berurutan dari atas ke bawah**, jangan
 dilompati. Kalau bingung dengan suatu istilah, lihat [Kamus Istilah](#-kamus-istilah) di bagian bawah.
@@ -26,19 +26,25 @@ dilompati. Kalau bingung dengan suatu istilah, lihat [Kamus Istilah](#-kamus-ist
 
 ## 🧠 Apa itu VYTA?
 
-Menghitung kalori dan gizi makanan biasanya repot: harus menimbang setiap lauk lalu mencari datanya di tabel gizi.
-VYTA mencoba mempermudahnya. Cukup **foto nampan makanan dari atas**, dan aplikasi akan:
+Program **MBG (Makan Bergizi Gratis)** membagikan makan siang di sekolah. Menurut BGN, satu porsi makan siang MBG
+dirancang memenuhi sekitar **30–35% Angka Kecukupan Gizi (AKG)** harian anak. Tapi siswa, orang tua, dan sekolah
+sulit mengecek apakah porsi yang benar-benar diterima sudah sesuai.
 
-1. **Mengenali** makanan apa saja yang ada di foto (misalnya nasi putih, ayam goreng, tempe).
-2. **Menandai** bentuk setiap makanan dengan warna di foto.
-3. **Memperkirakan berat** setiap makanan (dalam gram) dari luasnya di foto.
-4. **Menghitung gizinya**: kalori, karbohidrat, protein, lemak, dan serat, per makanan dan totalnya.
+VYTA membantu dengan **satu foto nampan MBG yang diambil horizontal dari atas**. Aplikasi akan:
+
+1. **Mengenali** makanan di nampan (misalnya nasi putih, ayam goreng, tempe, sayur).
+2. **Memperkirakan berat** setiap makanan (gram) dari luasnya di foto.
+3. **Menghitung gizinya**: energi, protein, karbohidrat, lemak, dan serat.
+4. **Membandingkan** dengan target makan siang (30–35% AKG) sesuai usia, jenis kelamin, dan berat badan anak.
+5. **Memberi informasi** sesuai peran: siswa (bahasa sederhana), orang tua (gizi yang didapat anak dari MBG),
+   dan sekolah (saran untuk dapur MBG/SPPG, bisa disalin sebagai laporan).
+6. **Menyimpan foto menu baru** yang belum dikenali AI ke server, untuk ditambahkan ke dataset pelatihan.
 
 Cara kerjanya:
 
 ```
- 📷 Foto nampan  →  🤖 AI mengenali makanan  →  📏 Perkiraan berat  →  📊 Tabel gizi
-                     (model YOLO)                (dari luas di foto)    (nutrition_data.json)
+ 📷 Foto nampan  →  🤖 AI mengenali makanan  →  📏 Perkiraan berat  →  📊 Gizi vs target
+                     (model YOLO)                (dari luas di foto)    (30–35% AKG)
 ```
 
 Project ini terdiri dari **dua bagian**:
@@ -189,10 +195,11 @@ di dalam **virtual environment**, yaitu "kotak" khusus supaya bahan project ini 
 
 | ✔ | Lakukan ini | Yang harus terjadi |
 |---|---|---|
-| [ ] | Buka http://localhost:8000 | Muncul halaman **"Hitung gizi nampan makanan"** |
-| [ ] | Pilih foto **pisang, apel, atau jeruk** dari komputer | Tombol **Analisis** bisa diklik |
-| [ ] | Klik **Analisis** | Foto muncul lagi dengan **warna** di atas buahnya |
-| [ ] | Lihat di bawah foto | Ada **tabel gizi**: nama makanan, perkiraan gram, kalori, karbohidrat, protein, lemak, serat |
+| [ ] | Buka http://localhost:8000 | Muncul halaman **Home** VYTA dengan tombol ungu **"Scan now"** |
+| [ ] | Ketuk **Scan now**, lalu **Gallery**, pilih foto **pisang, apel, atau jeruk** | Muncul pratinjau foto dengan tombol **Retake** dan **Analyze** |
+| [ ] | Ketuk **Analyze** | Muncul **Recognition results**: foto dengan **warna** di atas buahnya dan tingkat keyakinan AI |
+| [ ] | Ketuk **Next: check portions**, lalu **Check lunch nutrition** | Muncul status kecukupan makan siang, pesan untuk siswa/orang tua/sekolah, dan rincian gizi |
+| [ ] | Ketuk **Save today’s MBG lunch** | Catatan muncul di tab **History** dan **Dashboard** |
 
 🎉 Kalau semua tercentang, aplikasimu sudah bekerja!
 
@@ -214,7 +221,7 @@ Kamu bisa memotret langsung dari kamera HP, asalkan **HP dan laptop tersambung k
 4. Ketuk tombol pilih foto. HP akan menawarkan **kamera** untuk memotret langsung.
 
 **Tips memotret supaya hasilnya bagus:**
-- Foto **dari atas**, tegak lurus ke nampan.
+- Pegang HP **horizontal (landscape)**, lalu foto **dari atas**, tegak lurus ke nampan.
 - Nampan **memenuhi sebagian besar** layar.
 - Cahaya **terang dan merata** (hindari bayangan tangan atau HP).
 - Usahakan **jarak kamera selalu sama**, karena perkiraan gram dihitung dari luas makanan di foto.
@@ -282,8 +289,8 @@ Supaya AI mengenali makanan Indonesia, kita perlu **melatihnya** dengan contoh f
 | `Address already in use` / port 8000 dipakai | Aplikasi masih berjalan di terminal lain. Tekan `Ctrl + C` di sana, atau ganti `--port 8001` |
 | `localhost:8000` tidak bisa dibuka | Pastikan terminal masih menampilkan `Uvicorn running ...` dan tidak ada error |
 | HP tidak bisa membuka alamat laptop | Pastikan WiFi sama, IP benar, dan izinkan Python di **Windows Firewall** |
-| Muncul "Tidak ada makanan yang dikenali" | AI tidak mengenali makanannya. Pakai AI bawaan untuk buah, atau latih AI sendiri ([Langkah 7](#langkah-7--ajari-ai-mengenali-makanan-sendiri)) |
-| Muncul "Terdeteksi tetapi belum ada di database" | Makanan terdeteksi tapi belum punya data gizi. Tambahkan ke `app/nutrition_data.json` |
+| Muncul "No food detected" | AI tidak mengenali makanannya. Pakai AI bawaan untuk buah, atau latih AI sendiri ([Langkah 7](#langkah-7--ajari-ai-mengenali-makanan-sendiri)) |
+| Muncul "Detected but no nutrition data yet" | Makanan terdeteksi tapi belum punya data gizi. Tambahkan ke `app/nutrition_data.json` |
 | Perkiraan gram jauh dari asli | Foto dari atas dengan jarak konsisten, lalu lakukan kalibrasi porsi (lihat [`labelstudio/README.md`](labelstudio/README.md)) |
 
 Masih bingung? Catat **tulisan error-nya** (atau foto layar), lalu tanyakan ke pendamping.

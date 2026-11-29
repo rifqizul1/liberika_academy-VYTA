@@ -52,6 +52,13 @@ python labelstudio/calibrate_portions.py --apply    # tulis ke app/nutrition_dat
 Mengisi `default_portion_g` dan `ref_area_ratio` per kelas (minimal 5 contoh berbobot per kelas).
 Hanya valid bila jarak/tinggi kamera saat memotret kurang lebih konsisten.
 
+## Foto menu baru dari aplikasi
+Saat pengguna melaporkan menu yang belum dikenal (tombol *Report a new menu*), aplikasi menyimpan fotonya di
+`dataset_inbox/<tanggal>/<id>.jpg` beserta `<id>.json` (nama menu yang diketik pengguna). Untuk menambahkannya ke dataset:
+1. Ganti nama foto dengan awalan sesi, misalnya `S07_001.jpg`, lalu salin ke folder foto asli.
+2. Tambahkan nama menu baru ke `classes.txt` dan data gizinya ke `app/nutrition_data.json` (lihat bagian berikut).
+3. Impor foto ke Label Studio, beri label, lalu ulangi langkah 5 (ekspor) dan latih ulang model.
+
 ## Menambah kelas baru
 Tambahkan di BAWAH `classes.txt`, tambahkan entri gizinya di `app/nutrition_data.json`, jalankan
 `make_label_config.py`, lalu tempel ulang XML di Label Studio (anotasi lama tetap aman).

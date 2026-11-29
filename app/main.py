@@ -7,11 +7,14 @@ import base64
 import io
 import json
 import os
+import re
+import uuid
+from datetime import datetime
 from pathlib import Path
 
 import cv2
 import numpy as np
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps
@@ -22,6 +25,12 @@ BASE_DIR = Path(__file__).parent
 MODEL_PATH = os.getenv("MODEL_PATH", "yolov8n-seg.pt")
 CONF = float(os.getenv("CONF", "0.25"))
 MAX_SIDE = 1280
+MAX_UPLOAD_BYTES = 15 * 1024 * 1024
+# Foto menu baru / makanan yang belum dikenal disimpan di sini untuk dilabel di Label Studio.
+DATASET_INBOX = Path(os.getenv("DATASET_INBOX", BASE_DIR.parent / "dataset_inbox"))
+# Simpan otomatis foto yang berisi label tanpa data gizi. Mati untuk model bawaan COCO,
+# karena label "tak dikenal"-nya kebanyakan benda non-makanan (orang, sendok, meja).
+AUTO_SAVE_UNKNOWN = os.getenv("AUTO_SAVE_UNKNOWN", "0" if MODEL_PATH == "yolov8n-seg.pt" else "1") == "1"
 
 NUTRIENTS = ["kcal", "carb_g", "protein_g", "fat_g", "fiber_g"]
 
@@ -61,6 +70,33 @@ def to_base64_jpeg(rgb: np.ndarray) -> str:
     return base64.b64encode(buf.tobytes()).decode("ascii")
 
 
+def save_to_inbox(data: bytes, meta: dict) -> str:
+    """Simpan foto asli + metadata ke DATASET_INBOX/<tanggal>/<id>.<ext> untuk ditambahkan ke dataset."""
+    fmt = (Image.open(io.BytesIO(data)).format or "JPEG").lower()
+    ext = {"jpeg": "jpg", "png": "png", "webp": "webp"}.get(fmt, "jpg")
+    now = datetime.now()
+    folder = DATASET_INBOX / now.strftime("%Y-%m-%d")
+    folder.mkdir(parents=True, exist_ok=True)
+    sample_id = uuid.uuid4().hex[:12]
+    (folder / f"{sample_id}.{ext}").write_bytes(data)
+    meta = {"id": sample_id, "saved_at": now.isoformat(timespec="seconds"), "model": MODEL_PATH, **meta}
+    (folder / f"{sample_id}.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    return sample_id
+
+
+def clean_names(raw: str) -> list:
+    """Nama menu dari pengguna: maks 5 nama, masing-masing maks 60 karakter, tanpa karakter kontrol."""
+    names = [re.sub(r"[\x00-\x1f\x7f]", "", n).strip()[:60] for n in raw.split(",")]
+    return [n for n in names if n][:5]
+
+
+async def read_upload(file: UploadFile) -> bytes:
+    data = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(413, "The photo is too large (max 15 MB).")
+    return data
+
+
 COLORS = [(46, 125, 79), (214, 120, 40), (60, 110, 190), (180, 60, 90),
           (120, 90, 170), (30, 150, 160), (150, 130, 30), (90, 90, 90)]
 
@@ -75,13 +111,39 @@ def health():
     return {"status": "ok", "model": MODEL_PATH}
 
 
+@app.get("/foods")
+def foods():
+    """Database gizi untuk antarmuka: koreksi label, tambah makanan manual, hitung ulang porsi."""
+    return {"foods": [
+        {"id": key, "nama": f["nama"], "per_100g": f["per_100g"],
+         "default_portion_g": f["default_portion_g"]}
+        for key, f in FOODS.items()
+    ]}
+
+
+@app.post("/dataset/new-menu")
+async def report_new_menu(file: UploadFile = File(...), names: str = Form(""), note: str = Form("")):
+    """Pengguna melaporkan menu yang belum dikenali model. Foto disimpan untuk dilabel dan dilatih ulang."""
+    data = await read_upload(file)
+    try:
+        load_image(data)
+    except Exception:
+        raise HTTPException(400, "The file is not a valid image.")
+    menu = clean_names(names)
+    if not menu:
+        raise HTTPException(422, "Please enter the name of the new menu item.")
+    sample_id = save_to_inbox(data, {"reason": "new_menu", "names": menu,
+                                     "note": re.sub(r"[\x00-\x1f\x7f]", " ", note).strip()[:300]})
+    return {"saved": True, "id": sample_id}
+
+
 @app.post("/analyze")
 async def analyze(file: UploadFile = File(...)):
-    data = await file.read()
+    data = await read_upload(file)
     try:
         rgb = load_image(data)
     except Exception:
-        raise HTTPException(400, "File bukan gambar yang valid.")
+        raise HTTPException(400, "The file is not a valid image.")
 
     h, w = rgb.shape[:2]
     result = model.predict(rgb, conf=CONF, verbose=False)[0]
@@ -131,12 +193,19 @@ async def analyze(file: UploadFile = File(...)):
         cv2.putText(annotated, f'{food["nama"]} ~{grams} g', (x1, max(y1 - 6, 14)),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
         items.append({"id": key, "nama": food["nama"], "berat_g": grams,
+                      "color": "#%02x%02x%02x" % color,
                       "confidence": round(conf, 2), **nutri})
 
+    # Makanan terdeteksi tetapi belum ada di database gizi: simpan fotonya untuk dataset.
+    saved_id = None
+    if unmatched and AUTO_SAVE_UNKNOWN:
+        saved_id = save_to_inbox(data, {"reason": "unknown_label", "labels": unmatched})
+
     return {
+        "saved_for_dataset": saved_id is not None,
         "items": items,
         "total": {"berat_g": total_g, **{k: round(v, 1) for k, v in total.items()}},
         "tidak_ada_di_database": unmatched,
         "image_base64": to_base64_jpeg(annotated),
-        "catatan": "Estimasi kasar (perkiraan galat bisa 20-40%). Periksa dan koreksi hasilnya.",
+        "catatan": "Rough estimate (error may be 20-40%). Please review and correct the results.",
     }

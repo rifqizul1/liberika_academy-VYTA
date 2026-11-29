@@ -11,3 +11,6 @@ dataset.zip
 # Bobot model
 *.pt
 app/nutrition_data.json.bak
+
+# Foto menu baru yang dikumpulkan aplikasi (untuk dilabel di Label Studio)
+dataset_inbox/
