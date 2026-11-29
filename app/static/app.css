@@ -369,3 +369,9 @@ button.chart-col { border: 0; background: transparent; padding: 0; font: inherit
 /* Tinggi baris tetap agar posisi pita target pas dengan tinggi batang (label bawah 16px + jarak 6px = 22px) */
 .chart-col span { line-height: 16px; }
 .chart-col b { line-height: 14px; }
+
+/* Pilihan sumber foto: kamera baru terbuka setelah "Take photo" ditekan */
+.source-buttons { display: flex; flex-direction: column; gap: 12px; }
+.source-buttons label.btn { cursor: pointer; position: relative; }
+.source-buttons label.btn:focus-within { outline: 3px solid #c7b5f5; outline-offset: 3px; }
+.viewfinder.guide { background: #241f30; border: 1.5px dashed rgba(255, 255, 255, .18); }

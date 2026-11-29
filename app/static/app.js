@@ -437,14 +437,14 @@ function viewScan() {
     <h1 style="font-size:17px;font-weight:700" tabindex="-1">${S.photo ? 'Photo preview' : 'Scan MBG lunch'}</h1><span style="width:44px"></span></header>`;
   if (!S.photo) {
     return `<main class="view dark no-tabs" style="padding-bottom:28px">${head}
-      <div class="viewfinder landscape"><div class="tray-guide" aria-hidden="true"></div>
+      <div class="viewfinder landscape guide"><div class="tray-guide" aria-hidden="true"></div>
         <p class="vf-hint">${ICON.rotate}Hold your phone <strong>horizontally</strong> and fit the whole tray inside the frame.</p></div>
       <ul class="tips3" aria-label="Photo tips">
         <li>${ICON.landscape}Landscape (horizontal)</li><li>${ICON.down}Straight from above</li><li>${ICON.sun}Bright light, no shadows</li></ul>
-      <div class="capture-row">
-        <label class="capture-side"><input class="file-input" type="file" accept="image/*" data-change="photo"><span>${ICON.image}</span>Gallery</label>
-        <label class="shutter" aria-label="Take photo"><input class="file-input" type="file" accept="image/*" capture="environment" data-change="photo"><span></span></label>
-        <span style="width:64px"></span>
+      <div class="source-buttons" role="group" aria-label="Choose photo source">
+        <label class="btn btn-primary btn-block"><input class="file-input" type="file" accept="image/*" capture="environment" data-change="photo">${ICON.camera}Take photo</label>
+        <label class="btn btn-secondary btn-block"><input class="file-input" type="file" accept="image/*" data-change="photo">${ICON.image}Choose from gallery</label>
+        <p class="tiny" style="text-align:center;color:#cfc6e6">The camera opens after you tap <strong>Take photo</strong>.</p>
       </div></main>`;
   }
   const portrait = S.photo.portrait;
