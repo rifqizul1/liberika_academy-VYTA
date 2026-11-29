@@ -14,3 +14,9 @@ app/nutrition_data.json.bak
 
 # Foto menu baru yang dikumpulkan aplikasi (untuk dilabel di Label Studio)
 dataset_inbox/
+
+# Cache lokal tool analisis kode (graphify)
+graphify-out/
+
+# Kredensial cloud lokal (pengaman)
+.aws/
