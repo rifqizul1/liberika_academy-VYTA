@@ -5,7 +5,7 @@ Pemakaian:
     python labelstudio/calibrate_portions.py --apply    # tulis ke app/nutrition_data.json (cadangan .bak dibuat)
 
 Rumus di app/main.py:  gram = default_portion_g x (luas_objek / ref_area_ratio)
-Di sini: default_portion_g = median berat, ref_area_ratio = median luas polygon (dari baris yang sama).
+Di sini: default_portion_g = median berat, ref_area_ratio = median luas objek (dari baris yang sama).
 Hasilnya baik hanya jika foto diambil dengan jarak/tinggi kamera yang kurang lebih konsisten.
 """
 import argparse

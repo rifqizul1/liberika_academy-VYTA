@@ -8,8 +8,13 @@ export.json
 dataset/
 dataset.zip
 
+# Foto mentah tray MBG (data pribadi/besar, tidak di-push)
+foto_mbg/
+ls_export/
+
 # Bobot model
 *.pt
+models/runs/
 app/nutrition_data.json.bak
 
 # Foto menu baru yang dikumpulkan aplikasi (untuk dilabel di Label Studio)

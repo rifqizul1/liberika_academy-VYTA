@@ -1,9 +1,24 @@
 # Satu kelas per baris. URUTAN = id kelas YOLO (0, 1, 2, ...).
 # Gunakan huruf kecil dan _ (sama dengan kunci di app/nutrition_data.json).
-# Jangan ubah urutan setelah mulai memberi label; tambahkan kelas baru di bagian bawah.
-nasi_putih
+# Label lama/rinci dari Label Studio dipetakan ke kelas ini lewat class_groups.json.
+# Jangan ubah urutan setelah model dilatih; tambahkan kelas baru di bagian bawah.
+nasi
 ayam_goreng
-tempe_goreng
-tahu_goreng
-telur_dadar
-sayur_hijau
+ayam_tepung
+ayam_masak
+daging
+ikan
+telur
+tahu
+tempe
+kacang
+sayur_matang
+sayur_segar
+kentang
+roti_mie
+gorengan
+pisang
+jeruk
+buah_lain
+susu
+saus

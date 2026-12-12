@@ -1,0 +1,213 @@
+{
+  "_catatan": "Pemetaan label Label Studio -> kelas model. Kunci = nama kelas (urutan id ada di classes.txt). Label yang sama persis dengan nama kelas tidak perlu dicantumkan.",
+  "groups": {
+    "nasi": [
+      "nasi",
+      "nasi kuning",
+      "nasi goreng",
+      "nasi daun jeruk"
+    ],
+    "ayam_goreng": [
+      "ayam goreng",
+      "ayam goreng pedas",
+      "ayam pop"
+    ],
+    "ayam_tepung": [
+      "ayam karage",
+      "ayam katsu",
+      "ayam fillet",
+      "nugget",
+      "cordon blue"
+    ],
+    "ayam_masak": [
+      "ayam",
+      "ayam kecap",
+      "ayam mentega",
+      "ayam bakar",
+      "ayam teriyaki",
+      "ayam suwir",
+      "ayam opor",
+      "ayam asam manis",
+      "ayam saus keju",
+      "ayam sambal",
+      "ceker",
+      "ayam dan roti",
+      "ayam dan selada",
+      "ayam kacang",
+      "ayam mentai",
+      "sate ayam",
+      "tusuk ayam"
+    ],
+    "daging": [
+      "daging",
+      "sate",
+      "kebab",
+      "bakso"
+    ],
+    "ikan": [
+      "ikan goreng",
+      "ikan lele goreng",
+      "ikan dori",
+      "teri",
+      "udang tempura",
+      "ikan kembung asam padeh"
+    ],
+    "telur": [
+      "telur",
+      "telur dadar",
+      "telur rebus",
+      "telur kukus",
+      "telur goreng",
+      "telur balado",
+      "telur sambal balado",
+      "telur saus asam manis",
+      "telur kecap",
+      "telur puyuh",
+      "telur puyuh kecap",
+      "tumis telur orak-arik toge",
+      "telur saus kari"
+    ],
+    "tahu": [
+      "tahu",
+      "tahu goreng",
+      "mapo tofu",
+      "sup tahu",
+      "tahu bakso",
+      "tahu kecap",
+      "tahu cabe",
+      "tahu dan toge"
+    ],
+    "tempe": [
+      "tempe",
+      "tempe orek",
+      "tempe kecap",
+      "tempe bacem",
+      "tempe dan selada",
+      "tempe pedas daun jeruk"
+    ],
+    "kacang": [
+      "edamame",
+      "kacang merah",
+      "kacang polong",
+      "kacang tanah",
+      "kacang kulit",
+      "bubur kacang ijo",
+      "kacang"
+    ],
+    "sayur_matang": [
+      "sayur mix (buncis, wortel, jagung)",
+      "wortel",
+      "sawi",
+      "buncis",
+      "wortel, jagung, sawi, bakso",
+      "jagung",
+      "buncis,wortel",
+      "sayur mix (wortel, jagung, kacang polong)",
+      "pokcoy",
+      "jagung,wortel",
+      "sayur mix (wortel,kol)",
+      "brokoli",
+      "kangkung",
+      "kol",
+      "wortel dan brokoli",
+      "labu",
+      "jagung dan sawi",
+      "labu siam",
+      "sawi putih",
+      "sayur mix (wortel, kol, buncis)",
+      "buncis, jagung",
+      "jagung dan buncis",
+      "sup jamur",
+      "sup jagung",
+      "wortel dan  pokcoy",
+      "capcay",
+      "sayur goreng (terong,wortel,brokoli)",
+      "kacang panjang, wortel",
+      "labu dan jagung",
+      "sup tomat",
+      "kaccang polong dan wortel",
+      "wortel dan jamur"
+    ],
+    "sayur_segar": [
+      "selada",
+      "timun",
+      "kol, wortel, mayones",
+      "tomat",
+      "sayur mix (timun dan wortel)",
+      "timun dan selada",
+      "wortel dan timun",
+      "timun dan kol"
+    ],
+    "kentang": [
+      "kentang",
+      "kentang rebus",
+      "kentang goreng",
+      "perkedel"
+    ],
+    "roti_mie": [
+      "roti",
+      "roti dengan wijen",
+      "roti (wijen)",
+      "spaghetti",
+      "makaroni",
+      "mie",
+      "bihun",
+      "cakwe",
+      "burger tart",
+      "tortilla"
+    ],
+    "gorengan": [
+      "risol",
+      "keripik tempe",
+      "dimsum",
+      "pangsit",
+      "pangsit goreng",
+      "jamur crispy",
+      "bakwan",
+      "kerupuk udang",
+      "sosis",
+      "dolma (daun gulung)",
+      "pisang goreng"
+    ],
+    "pisang": [
+      "pisang"
+    ],
+    "jeruk": [
+      "jeruk"
+    ],
+    "buah_lain": [
+      "kelengkeng",
+      "anggur",
+      "semangka",
+      "melon",
+      "salak",
+      "stroberi",
+      "kurma",
+      "leci",
+      "apel",
+      "buah naga",
+      "rambutan",
+      "belimbing",
+      "salad buah",
+      "nanas",
+      "semangka kuning"
+    ],
+    "susu": [
+      "susu"
+    ],
+    "saus": [
+      "sambal",
+      "mayones",
+      "keju",
+      "saus kacang",
+      "santan",
+      "saus BBQ",
+      "saus sambal",
+      "saus wijen",
+      "saus asam manis",
+      "saus ayam pop",
+      "kuah gulai",
+      "saus kari"
+    ]
+  }
+}

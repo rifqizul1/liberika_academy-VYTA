@@ -1,16 +1,30 @@
 <View>
-  <Header value="Beri polygon pada SETIAP makanan di nampan (jangan sertakan piring/nampan)"/>
+  <Header value="Beri kotak pada SETIAP makanan di nampan, rapat ke tepi makanan (bukan ke sekat nampan)"/>
   <Image name="image" value="$image" zoom="true" zoomControl="true" rotateControl="false"/>
 
-  <PolygonLabels name="label" toName="image" strokeWidth="2" pointSize="small" opacity="0.35">
-    <Label value="nasi_putih" background="#2E7D4F" hotkey="1"/>
+  <RectangleLabels name="label" toName="image" strokeWidth="2" opacity="0.35">
+    <Label value="nasi" background="#2E7D4F" hotkey="1"/>
     <Label value="ayam_goreng" background="#D67828" hotkey="2"/>
-    <Label value="tempe_goreng" background="#3C6EBE" hotkey="3"/>
-    <Label value="tahu_goreng" background="#B43C5A" hotkey="4"/>
-    <Label value="telur_dadar" background="#785AAA" hotkey="5"/>
-    <Label value="sayur_hijau" background="#1E96A0" hotkey="6"/>
-  </PolygonLabels>
+    <Label value="ayam_tepung" background="#3C6EBE" hotkey="3"/>
+    <Label value="ayam_masak" background="#B43C5A" hotkey="4"/>
+    <Label value="daging" background="#785AAA" hotkey="5"/>
+    <Label value="ikan" background="#1E96A0" hotkey="6"/>
+    <Label value="telur" background="#968220" hotkey="7"/>
+    <Label value="tahu" background="#5A5A5A" hotkey="8"/>
+    <Label value="tempe" background="#C2185B" hotkey="9"/>
+    <Label value="kacang" background="#00796B"/>
+    <Label value="sayur_matang" background="#6D4C41"/>
+    <Label value="sayur_segar" background="#455A64"/>
+    <Label value="kentang" background="#2E7D4F"/>
+    <Label value="roti_mie" background="#D67828"/>
+    <Label value="gorengan" background="#3C6EBE"/>
+    <Label value="pisang" background="#B43C5A"/>
+    <Label value="jeruk" background="#785AAA"/>
+    <Label value="buah_lain" background="#1E96A0"/>
+    <Label value="susu" background="#968220"/>
+    <Label value="saus" background="#5A5A5A"/>
+  </RectangleLabels>
 
-  <Header value="Opsional: berat sebenarnya (gram) hasil timbangan, isi setelah memilih polygon"/>
+  <Header value="Opsional: berat sebenarnya (gram) hasil timbangan, isi setelah memilih kotak"/>
   <Number name="berat_g" toName="image" perRegion="true" min="0" max="3000" step="1"/>
 </View>

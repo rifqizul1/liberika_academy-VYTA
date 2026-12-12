@@ -28,14 +28,14 @@ def main():
         labels.append(f'    <Label value={quoteattr(name)} background="{PALETTE[i % len(PALETTE)]}"{hotkey}/>')
 
     xml = f"""<View>
-  <Header value="Beri polygon pada SETIAP makanan di nampan (jangan sertakan piring/nampan)"/>
+  <Header value="Beri kotak pada SETIAP makanan di nampan, rapat ke tepi makanan (bukan ke sekat nampan)"/>
   <Image name="image" value="$image" zoom="true" zoomControl="true" rotateControl="false"/>
 
-  <PolygonLabels name="label" toName="image" strokeWidth="2" pointSize="small" opacity="0.35">
+  <RectangleLabels name="label" toName="image" strokeWidth="2" opacity="0.35">
 {chr(10).join(labels)}
-  </PolygonLabels>
+  </RectangleLabels>
 
-  <Header value="Opsional: berat sebenarnya (gram) hasil timbangan, isi setelah memilih polygon"/>
+  <Header value="Opsional: berat sebenarnya (gram) hasil timbangan, isi setelah memilih kotak"/>
   <Number name="berat_g" toName="image" perRegion="true" min="0" max="3000" step="1"/>
 </View>
 """

@@ -1,23 +1,282 @@
 {
-  "_catatan": "NILAI CONTOH untuk menguji alur sistem. Ganti dengan data TKPI Kemenkes / USDA yang sudah diverifikasi ahli gizi sebelum dipakai sungguhan.",
+  "_catatan": "Nilai gizi per 100 g dari Tabel Komposisi Pangan Indonesia (TKPI) 2017, Kemenkes RI; kode TKPI ada di kolom 'sumber'. Setiap kelas mewakili beberapa menu (lihat labelstudio/class_groups.json), jadi nilainya diambil dari menu yang paling umum di kelas itu. default_portion_g masih perkiraan porsi MBG sampai dikalibrasi dengan timbangan; ref_area_ratio = median luas kotak label (x0.7) dari dataset.",
   "foods": {
-    "nasi_putih":   {"nama": "White rice",   "per_100g": {"kcal": 130, "carb_g": 28.2, "protein_g": 2.7,  "fat_g": 0.3,  "fiber_g": 0.4}, "default_portion_g": 180, "ref_area_ratio": 0.10},
-    "ayam_goreng":  {"nama": "Fried chicken",  "per_100g": {"kcal": 250, "carb_g": 8.0,  "protein_g": 25.0, "fat_g": 13.0, "fiber_g": 0.3}, "default_portion_g": 90,  "ref_area_ratio": 0.06},
-    "tempe_goreng": {"nama": "Fried tempeh", "per_100g": {"kcal": 330, "carb_g": 20.0, "protein_g": 19.0, "fat_g": 21.0, "fiber_g": 1.4}, "default_portion_g": 50,  "ref_area_ratio": 0.03},
-    "tahu_goreng":  {"nama": "Fried tofu",  "per_100g": {"kcal": 270, "carb_g": 8.0,  "protein_g": 17.0, "fat_g": 20.0, "fiber_g": 0.9}, "default_portion_g": 60,  "ref_area_ratio": 0.03},
-    "telur_dadar":  {"nama": "Omelette",  "per_100g": {"kcal": 190, "carb_g": 1.0,  "protein_g": 12.0, "fat_g": 15.0, "fiber_g": 0.0}, "default_portion_g": 60,  "ref_area_ratio": 0.05},
-    "sayur_hijau":  {"nama": "Green vegetables",  "per_100g": {"kcal": 35,  "carb_g": 6.0,  "protein_g": 2.5,  "fat_g": 0.4,  "fiber_g": 2.6}, "default_portion_g": 80,  "ref_area_ratio": 0.06},
-    "banana":       {"nama": "Banana",       "per_100g": {"kcal": 89,  "carb_g": 22.8, "protein_g": 1.1,  "fat_g": 0.3,  "fiber_g": 2.6}, "default_portion_g": 100, "ref_area_ratio": 0.05},
-    "apple":        {"nama": "Apple",         "per_100g": {"kcal": 52,  "carb_g": 13.8, "protein_g": 0.3,  "fat_g": 0.2,  "fiber_g": 2.4}, "default_portion_g": 180, "ref_area_ratio": 0.04},
-    "orange":       {"nama": "Orange",        "per_100g": {"kcal": 47,  "carb_g": 11.8, "protein_g": 0.9,  "fat_g": 0.1,  "fiber_g": 2.4}, "default_portion_g": 130, "ref_area_ratio": 0.04},
-    "broccoli":     {"nama": "Broccoli",      "per_100g": {"kcal": 34,  "carb_g": 6.6,  "protein_g": 2.8,  "fat_g": 0.4,  "fiber_g": 2.6}, "default_portion_g": 80,  "ref_area_ratio": 0.05},
-    "carrot":       {"nama": "Carrot",       "per_100g": {"kcal": 41,  "carb_g": 9.6,  "protein_g": 0.9,  "fat_g": 0.2,  "fiber_g": 2.8}, "default_portion_g": 60,  "ref_area_ratio": 0.03},
-    "pizza":        {"nama": "Pizza",        "per_100g": {"kcal": 266, "carb_g": 33.0, "protein_g": 11.0, "fat_g": 10.0, "fiber_g": 2.3}, "default_portion_g": 110, "ref_area_ratio": 0.12},
-    "donut":        {"nama": "Donut",        "per_100g": {"kcal": 452, "carb_g": 51.0, "protein_g": 4.9,  "fat_g": 25.0, "fiber_g": 1.7}, "default_portion_g": 60,  "ref_area_ratio": 0.04},
-    "sandwich":     {"nama": "Sandwich",     "per_100g": {"kcal": 250, "carb_g": 30.0, "protein_g": 11.0, "fat_g": 9.0,  "fiber_g": 2.0}, "default_portion_g": 150, "ref_area_ratio": 0.10}
+    "nasi": {
+      "nama": "Rice",
+      "per_100g": {
+        "kcal": 180,
+        "carb_g": 39.8,
+        "protein_g": 3.0,
+        "fat_g": 0.3,
+        "fiber_g": 0.2
+      },
+      "default_portion_g": 150,
+      "ref_area_ratio": 0.0944,
+      "sumber": "TKPI 2017 AP001 (Nasi)"
+    },
+    "ayam_goreng": {
+      "nama": "Fried chicken",
+      "per_100g": {
+        "kcal": 245,
+        "carb_g": 0.3,
+        "protein_g": 33.1,
+        "fat_g": 11.4,
+        "fiber_g": 0.0
+      },
+      "default_portion_g": 60,
+      "ref_area_ratio": 0.0748,
+      "sumber": "TKPI 2017 FP030 (Ayam goreng pasundan, paha)"
+    },
+    "ayam_tepung": {
+      "nama": "Breaded chicken",
+      "per_100g": {
+        "kcal": 286,
+        "carb_g": 1.1,
+        "protein_g": 32.1,
+        "fat_g": 16.1,
+        "fiber_g": 0.0
+      },
+      "default_portion_g": 60,
+      "ref_area_ratio": 0.0584,
+      "sumber": "TKPI 2017 FP026 (Ayam goreng Kentucky, paha)"
+    },
+    "ayam_masak": {
+      "nama": "Chicken in sauce",
+      "per_100g": {
+        "kcal": 168,
+        "carb_g": 7.5,
+        "protein_g": 13.0,
+        "fat_g": 9.6,
+        "fiber_g": 0.8
+      },
+      "default_portion_g": 70,
+      "ref_area_ratio": 0.0637,
+      "sumber": "TKPI 2017 FP041 (Chicken teriyaki, masakan)"
+    },
+    "daging": {
+      "nama": "Beef",
+      "per_100g": {
+        "kcal": 193,
+        "carb_g": 7.8,
+        "protein_g": 22.6,
+        "fat_g": 7.9,
+        "fiber_g": 0.0
+      },
+      "default_portion_g": 50,
+      "ref_area_ratio": 0.0576,
+      "sumber": "TKPI 2017 FP062 (Rendang sapi, masakan)"
+    },
+    "ikan": {
+      "nama": "Fish",
+      "per_100g": {
+        "kcal": 416,
+        "carb_g": 0.0,
+        "protein_g": 46.9,
+        "fat_g": 23.9,
+        "fiber_g": 0.0
+      },
+      "default_portion_g": 50,
+      "ref_area_ratio": 0.0814,
+      "sumber": "TKPI 2017 GP020 (Ikan mujahir goreng)"
+    },
+    "telur": {
+      "nama": "Egg",
+      "per_100g": {
+        "kcal": 154,
+        "carb_g": 0.7,
+        "protein_g": 12.4,
+        "fat_g": 10.8,
+        "fiber_g": 0.0
+      },
+      "default_portion_g": 55,
+      "ref_area_ratio": 0.0585,
+      "sumber": "TKPI 2017 HR002 (Telur ayam ras, segar)"
+    },
+    "tahu": {
+      "nama": "Tofu",
+      "per_100g": {
+        "kcal": 115,
+        "carb_g": 2.5,
+        "protein_g": 9.7,
+        "fat_g": 8.5,
+        "fiber_g": 0.1
+      },
+      "default_portion_g": 50,
+      "ref_area_ratio": 0.0452,
+      "sumber": "TKPI 2017 CP062 (Tahu goreng)"
+    },
+    "tempe": {
+      "nama": "Tempeh",
+      "per_100g": {
+        "kcal": 336,
+        "carb_g": 7.8,
+        "protein_g": 20.0,
+        "fat_g": 28.0,
+        "fiber_g": 3.4
+      },
+      "default_portion_g": 40,
+      "ref_area_ratio": 0.0466,
+      "sumber": "TKPI 2017 CP083 (Tempe pasar goreng)"
+    },
+    "kacang": {
+      "nama": "Beans",
+      "per_100g": {
+        "kcal": 189,
+        "carb_g": 12.7,
+        "protein_g": 20.2,
+        "fat_g": 8.2,
+        "fiber_g": 1.6
+      },
+      "default_portion_g": 40,
+      "ref_area_ratio": 0.0532,
+      "sumber": "TKPI 2017 CP007 (Kacang kedelai, rebus)"
+    },
+    "sayur_matang": {
+      "nama": "Cooked vegetables",
+      "per_100g": {
+        "kcal": 97,
+        "carb_g": 4.2,
+        "protein_g": 5.8,
+        "fat_g": 6.3,
+        "fiber_g": 0.6
+      },
+      "default_portion_g": 60,
+      "ref_area_ratio": 0.0541,
+      "sumber": "TKPI 2017 DP030 (Cap cai, sayur)"
+    },
+    "sayur_segar": {
+      "nama": "Fresh vegetables",
+      "per_100g": {
+        "kcal": 18,
+        "carb_g": 2.9,
+        "protein_g": 1.2,
+        "fat_g": 0.2,
+        "fiber_g": 1.8
+      },
+      "default_portion_g": 30,
+      "ref_area_ratio": 0.0596,
+      "sumber": "TKPI 2017 DR145 (Selada, segar)"
+    },
+    "kentang": {
+      "nama": "Potato",
+      "per_100g": {
+        "kcal": 62,
+        "carb_g": 13.5,
+        "protein_g": 2.1,
+        "fat_g": 0.2,
+        "fiber_g": 0.5
+      },
+      "default_portion_g": 60,
+      "ref_area_ratio": 0.0658,
+      "sumber": "TKPI 2017 BR013 (Kentang, segar)"
+    },
+    "roti_mie": {
+      "nama": "Bread & noodles",
+      "per_100g": {
+        "kcal": 248,
+        "carb_g": 50.0,
+        "protein_g": 8.0,
+        "fat_g": 1.2,
+        "fiber_g": 9.1
+      },
+      "default_portion_g": 60,
+      "ref_area_ratio": 0.105,
+      "sumber": "TKPI 2017 AP024 (Roti putih)"
+    },
+    "gorengan": {
+      "nama": "Fried snack",
+      "per_100g": {
+        "kcal": 280,
+        "carb_g": 39.0,
+        "protein_g": 8.2,
+        "fat_g": 10.2,
+        "fiber_g": 3.4
+      },
+      "default_portion_g": 40,
+      "ref_area_ratio": 0.0622,
+      "sumber": "TKPI 2017 AP031 (Bakwan)"
+    },
+    "pisang": {
+      "nama": "Banana",
+      "per_100g": {
+        "kcal": 108,
+        "carb_g": 24.3,
+        "protein_g": 1.0,
+        "fat_g": 0.8,
+        "fiber_g": 1.9
+      },
+      "default_portion_g": 80,
+      "ref_area_ratio": 0.1022,
+      "sumber": "TKPI 2017 ER074 (Pisang ambon, segar)"
+    },
+    "jeruk": {
+      "nama": "Orange",
+      "per_100g": {
+        "kcal": 45,
+        "carb_g": 11.2,
+        "protein_g": 0.9,
+        "fat_g": 0.2,
+        "fiber_g": 1.4
+      },
+      "default_portion_g": 80,
+      "ref_area_ratio": 0.0453,
+      "sumber": "TKPI 2017 ER039 (Jeruk manis, segar)"
+    },
+    "buah_lain": {
+      "nama": "Other fruit",
+      "per_100g": {
+        "kcal": 69,
+        "carb_g": 18.1,
+        "protein_g": 0.9,
+        "fat_g": 0.1,
+        "fiber_g": 0.8
+      },
+      "default_portion_g": 60,
+      "ref_area_ratio": 0.0558,
+      "sumber": "TKPI 2017 ER097 (Rambutan, segar)"
+    },
+    "susu": {
+      "nama": "Milk",
+      "per_100g": {
+        "kcal": 61,
+        "carb_g": 4.3,
+        "protein_g": 3.2,
+        "fat_g": 3.5,
+        "fiber_g": 0.0
+      },
+      "default_portion_g": 125,
+      "ref_area_ratio": 0.0761,
+      "sumber": "TKPI 2017 JR006 (Susu sapi, segar)"
+    },
+    "saus": {
+      "nama": "Sauce / condiment",
+      "per_100g": {
+        "kcal": 150,
+        "carb_g": 12.0,
+        "protein_g": 2.0,
+        "fat_g": 10.0,
+        "fiber_g": 1.0
+      },
+      "default_portion_g": 15,
+      "ref_area_ratio": 0.0484,
+      "sumber": "Perkiraan (sambal/mayones/saus tidak ada di TKPI 2017), perlu diverifikasi"
+    }
   },
   "aliases": {
-    "rice": "nasi_putih",
-    "fried_chicken": "ayam_goreng"
+    "nasi_putih": "nasi",
+    "rice": "nasi",
+    "tempe_goreng": "tempe",
+    "tahu_goreng": "tahu",
+    "telur_dadar": "telur",
+    "sayur_hijau": "sayur_matang",
+    "fried_chicken": "ayam_goreng",
+    "banana": "pisang",
+    "orange": "jeruk",
+    "apple": "buah_lain",
+    "broccoli": "sayur_matang",
+    "carrot": "sayur_matang",
+    "sandwich": "roti_mie",
+    "donut": "gorengan",
+    "pizza": "roti_mie"
   }
 }

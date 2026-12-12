@@ -21,8 +21,10 @@ from PIL import Image, ImageOps
 from ultralytics import YOLO
 
 BASE_DIR = Path(__file__).parent
-# Ganti dengan model hasil training Anda, mis. MODEL_PATH=models/best.pt
-MODEL_PATH = os.getenv("MODEL_PATH", "yolov8n-seg.pt")
+# Model hasil training (models/best.pt) dipakai otomatis jika ada; jika belum ada, model demo COCO.
+# Bisa ditimpa dengan environment variable MODEL_PATH.
+_TRAINED = BASE_DIR.parent / "models" / "best.pt"
+MODEL_PATH = os.getenv("MODEL_PATH") or (str(_TRAINED) if _TRAINED.exists() else "yolov8n-seg.pt")
 CONF = float(os.getenv("CONF", "0.25"))
 MAX_SIDE = 1280
 MAX_UPLOAD_BYTES = 15 * 1024 * 1024
@@ -146,7 +148,8 @@ async def analyze(file: UploadFile = File(...)):
         raise HTTPException(400, "The file is not a valid image.")
 
     h, w = rgb.shape[:2]
-    result = model.predict(rgb, conf=CONF, verbose=False)[0]
+    # Ultralytics membaca array numpy sebagai BGR (seperti cv2.imread); kirim RGB apa adanya = warna tertukar.
+    result = model.predict(np.ascontiguousarray(rgb[:, :, ::-1]), conf=CONF, verbose=False)[0]
     names = result.names
     annotated = rgb.copy()
 

@@ -184,7 +184,7 @@ di dalam **virtual environment**, yaitu "kotak" khusus supaya bahan project ini 
    ```
    uvicorn app.main:app --host 0.0.0.0 --port 8000
    ```
-2. Pertama kali dijalankan, aplikasi akan **mengunduh AI bawaan** (`yolov8n-seg.pt`, sekitar 7 MB). Tunggu sampai
+2. Jika `models/best.pt` (AI hasil training) belum ada, aplikasi akan **mengunduh AI demo** (`yolov8n-seg.pt`, sekitar 7 MB). Tunggu sampai
    muncul tulisan:
    ```
    Uvicorn running on http://0.0.0.0:8000
@@ -234,46 +234,128 @@ Supaya AI mengenali makanan Indonesia, kita perlu **melatihnya** dengan contoh f
 ("dilabel"). Gambarannya seperti mengajari anak kecil: tunjukkan banyak foto nasi sambil berkata "ini nasi".
 
 ```
- 1. Foto nampan     2. Label di            3. Ubah ke format      4. Latih di          5. Pasang
-    (banyak!)   →      Label Studio    →      dataset YOLO     →     Google Colab   →     best.pt
-                       (gambar garis          (export_to_yolo.py)    (GPU gratis)         ke models/
-                        tepi makanan)
+ 1. Label di        2. Ekspor zip         3. Ubah ke            4. Latih di notebook     5. Pasang
+    Label Studio →     "YOLO with     →      dataset.zip    →      Jupyter (.ipynb)   →     best.pt
+                        Images"              (laptop)               di Google Colab         ke models/
 ```
+
+Pelatihan memakai notebook Jupyter [`colab/train_food_detect.ipynb`](colab/train_food_detect.ipynb) yang dijalankan
+di **Google Colab** (GPU gratis dari Google). Bagian yang dikerjakan di laptop (langkah 7.1–7.3 dan 7.8–7.10)
+punya perintah berbeda untuk **Windows** dan **Linux/macOS**; pilih sesuai komputermu.
 
 **Yang perlu disiapkan:**
 
 | Data | Keterangan | Wajib? |
 |---|---|---|
-| **Foto nampan asli** | Puluhan sampai ratusan foto, diberi nama berawalan sesi: `S01_001.jpg`, `S02_001.jpg`, ... | ✅ Wajib |
-| **Hasil label (`export.json`)** | Ekspor dari Label Studio dengan format **JSON** (bukan JSON-MIN) | ✅ Wajib |
-| **Daftar makanan** | [`labelstudio/classes.txt`](labelstudio/classes.txt), satu nama makanan per baris | ✅ Wajib (sudah ada, sesuaikan) |
-| **Data gizi** | [`app/nutrition_data.json`](app/nutrition_data.json), gizi per 100 gram untuk setiap makanan | ✅ Wajib (sudah ada, sesuaikan) |
-| **Berat hasil timbangan** | Berat (gram) tiap makanan, diisi saat melabel | Opsional, membuat perkiraan gram lebih akurat |
+| **Foto + label** | Ekspor dari Label Studio dengan format **YOLO with Images** (file `.zip`, foto ikut di dalamnya) | ✅ Wajib |
+| **Daftar makanan** | [`labelstudio/classes.txt`](labelstudio/classes.txt), 20 kelompok makanan MBG (nasi, ayam_goreng, tahu, ...) | ✅ Sudah ada |
+| **Pemetaan label** | [`labelstudio/class_groups.json`](labelstudio/class_groups.json), mengubah nama menu rinci (mis. "ayam karage") ke kelompoknya | ✅ Sudah ada |
+| **Data gizi** | [`app/nutrition_data.json`](app/nutrition_data.json), gizi per 100 gram dari TKPI 2017 untuk setiap kelompok | ✅ Sudah ada |
+| **Akun Google** | Untuk Google Drive dan Google Colab | ✅ Wajib |
 
-**Langkah singkatnya:**
-1. **Beri label** foto di Label Studio. Panduan lengkap ada di [`labelstudio/README.md`](labelstudio/README.md).
-2. **Ubah** hasil label menjadi dataset:
-   ```
-   python labelstudio/export_to_yolo.py export.json --images-dir C:\foto_nampan
-   ```
-   Hasilnya file `dataset.zip`.
-3. **Unggah** `dataset.zip` ke Google Drive di folder `MyDrive/food_project/`.
-4. **Latih AI**: buka [`colab/train_food_seg.ipynb`](colab/train_food_seg.ipynb) di Google Colab, pilih menu
-   *Runtime → Change runtime type → T4 GPU*, lalu jalankan sel satu per satu dari atas.
-   Di akhir, file **`best.pt`** akan terunduh.
-5. **Pasang** `best.pt` ke folder `models/`, lalu cek apakah semua makanannya punya data gizi:
-   ```
-   python check_classes.py models/best.pt
-   ```
-6. **Jalankan** aplikasi dengan AI barumu:
-   ```
-   set MODEL_PATH=models/best.pt
-   uvicorn app.main:app --host 0.0.0.0 --port 8000
-   ```
-   (Kalau terminalmu PowerShell, ganti baris pertama dengan `$env:MODEL_PATH="models/best.pt"`.)
+### 7.1 Beri label dan ekspor dari Label Studio
+1. Beri label foto di Label Studio. Panduan lengkap ada di [`labelstudio/README.md`](labelstudio/README.md).
+2. Buka project → **Export** → pilih **YOLO with Images** → **Export**. File seperti
+   `project-2-at-2026-12-07-21-20-xxxx.zip` terunduh ke folder **Downloads**.
 
-> 💡 Nama makanan harus **sama persis** di tiga tempat: label di Label Studio, `classes.txt`, dan
-> `nutrition_data.json`. Gunakan huruf kecil dan garis bawah, misalnya `ayam_goreng`.
+> ⚠️ Zip ini **belum bisa langsung dilatih** (isinya `classes.txt`, `images`, `labels`, `notes.json`).
+> Jangan diunggah ke Drive; ubah dulu di langkah 7.3.
+
+### 7.2 Aktifkan virtual environment
+Buka terminal di folder project (lihat [Langkah 4](#langkah-4--instal-bahan-bahan-project) jika `.venv` belum dibuat).
+
+| Windows (PowerShell, terminal VS Code) | Linux / macOS |
+|---|---|
+| `.venv\Scripts\activate` | `source .venv/bin/activate` |
+
+Belum punya `.venv`? Buat dulu: `python -m venv .venv` (Linux/macOS: `python3 -m venv .venv`), aktifkan,
+lalu `pip install -r requirements.txt`.
+
+✅ Berhasil jika di awal baris terminal muncul **`(.venv)`**.
+
+### 7.3 Ubah zip Label Studio menjadi `dataset.zip`
+Ganti nama zip dengan nama file milikmu:
+
+**Windows** (PowerShell, terminal bawaan VS Code)
+```
+python labelstudio\export_to_yolo.py "$HOME\Downloads\project-2-at-....zip"
+```
+
+**Linux / macOS**
+```
+python labelstudio/export_to_yolo.py ~/Downloads/project-2-at-....zip
+```
+
+Baca ringkasan di terminal: jumlah foto train/valid/test, jumlah objek per kelas, dan **label yang belum
+terpetakan**. Jika ada label belum terpetakan, tambahkan ke `labelstudio/class_groups.json` lalu ulangi perintah.
+
+✅ **Cek berhasil:** muncul file **`dataset.zip`** di folder project. Isinya harus `train`, `valid`, `test`,
+`data.yaml`, `portion_data.csv`.
+
+### 7.4 Unggah ke Google Drive
+1. Buka [drive.google.com](https://drive.google.com) → *My Drive* → buat folder **`food_project`**.
+2. Unggah **`dataset.zip`** (dari folder project, hasil 7.3) ke folder itu. Namanya harus persis `dataset.zip`.
+   Hapus dulu `dataset.zip` lama jika ada.
+
+### 7.5 Buka notebook di Google Colab
+1. Buka [colab.research.google.com](https://colab.research.google.com) → *File → Upload notebook* →
+   pilih `colab/train_food_detect.ipynb` dari folder project.
+2. Menu *Runtime → Change runtime type* → pilih **T4 GPU** → *Save*.
+
+### 7.6 Jalankan sel notebook satu per satu
+Klik sel lalu tekan **Shift + Enter**. Tunggu satu sel selesai (tanda ▶ kembali muncul) sebelum lanjut.
+
+| Sel | Fungsinya | Hasil yang benar |
+|---|---|---|
+| 1. `!nvidia-smi` + instal | Cek GPU, pasang YOLO | Muncul **Tesla T4** |
+| 2. `drive.mount(...)` | Hubungkan Google Drive | Izinkan akses, muncul `Mounted at /content/drive` |
+| 3. Ekstrak dataset | Buka `dataset.zip` | `['data.yaml', 'portion_data.csv', 'test', 'train', 'valid']` |
+| 4. Tulis `data.yaml` | Baca daftar kelas | `nc: 20` dan `names: ['nasi', ...]` |
+| 5. Periksa dataset | Cek label | `label_bukan_kotak=0` dan `id_kelas_salah=0` |
+| 6. **Training** | AI belajar (10–30 menit) | `box_loss`/`cls_loss` turun, `mAP50` naik |
+| 7. *Resume* (bertanda `#`) | **Lewati** | Hanya dipakai jika koneksi putus |
+| 8. Evaluasi | Uji dengan foto test | Muncul nilai `mAP50` (di atas 0.5 lumayan, di atas 0.7 bagus) |
+| 9. Grafik | Kurva belajar + confusion matrix | Gambar tampil |
+| 10. Contoh prediksi | Coba 4 foto test | Kotak dan nama makanan terlihat |
+| 11. Unduh | Ambil hasil | **`best.pt`** terunduh ke folder Downloads |
+
+### 7.7 Kalau ada masalah di notebook
+
+| Masalah | Coba ini |
+|---|---|
+| Sel 3 error `... tidak ada` | Baca pesannya: folder `food_project` belum dibuat, `dataset.zip` belum diunggah, atau namanya berbeda |
+| Sel 3 hasilnya `classes.txt images labels notes.json` | Yang diunggah zip mentah Label Studio. Unggah `dataset.zip` hasil langkah 7.3 |
+| `CUDA out of memory` di sel 6 | Ubah `batch=16` menjadi `batch=8`, jalankan ulang sel 6 |
+| Koneksi Colab terputus | Jalankan lagi sel 1–4, hapus tanda `#` di sel 7, lalu jalankan sel 7. Hasil aman di `MyDrive/food_project/runs/` |
+
+### 7.8 Pindahkan `best.pt` ke folder `models/`
+
+| Windows | Linux / macOS |
+|---|---|
+| `Move-Item "$HOME\Downloads\best.pt" models\best.pt -Force` | `mv ~/Downloads/best.pt models/best.pt` |
+
+Bisa juga dengan menyeret file di File Explorer / Finder ke folder `models` di project (timpa file lama jika ada).
+
+### 7.9 Cek semua makanan punya data gizi
+Sama untuk semua sistem operasi (virtual environment harus aktif):
+```
+python check_classes.py models/best.pt
+```
+✅ **Cek berhasil:** semua baris `OK`, diakhiri `Semua kelas sudah punya data gizi.`
+
+### 7.10 Jalankan ulang aplikasi
+Tekan `Ctrl + C` di terminal server (jika masih berjalan), lalu:
+```
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+Buka `http://localhost:8000/health`: bagian `"model"` harus berakhiran `models/best.pt`. Lalu coba scan foto nampan.
+
+### Melatih ulang setelah ada label baru
+Ulangi 7.1 → 7.10. Di sel 6 notebook ganti `name='food_det_v1'` menjadi `'food_det_v2'`, dan ganti juga
+`food_det_v1` di sel 8 dan 9, supaya hasil lama tidak tertimpa.
+
+> 💡 Saat melabel foto baru, pakai **nama kelompok dari `classes.txt`** (misalnya `ayam_tepung`, bukan "ayam katsu").
+> Nama kelompok harus sama di `classes.txt` dan `nutrition_data.json`: huruf kecil dan garis bawah.
 
 ---
 
@@ -303,12 +385,11 @@ Masih bingung? Catat **tulisan error-nya** (atau foto layar), lalu tanyakan ke p
 |---|---|
 | **AI / model** | Program yang "belajar" dari banyak contoh, di sini untuk mengenali makanan di foto |
 | **YOLO** | Jenis model AI yang cepat untuk menemukan benda di foto |
-| **Segmentasi** | Menandai bentuk benda di foto per titik (bukan hanya kotak), sehingga luasnya bisa dihitung |
-| **Label / melabel** | Memberi tanda pada foto, misalnya menggambar garis tepi nasi dan memberi nama "nasi_putih" |
-| **Polygon** | Bentuk yang dibuat dari titik-titik yang disambung garis, dipakai untuk menandai tepi makanan |
+| **Label / melabel** | Memberi tanda pada foto, misalnya menggambar kotak di sekitar nasi dan memberi nama "nasi" |
+| **Deteksi (kotak)** | Cara AI menandai benda dengan kotak; luas kotak dipakai untuk memperkirakan berat |
 | **Label Studio** | Aplikasi gratis untuk melabel foto |
 | **Dataset** | Kumpulan foto beserta labelnya, dipakai untuk melatih AI |
-| **Kelas** | Jenis benda yang dikenali AI, misalnya `nasi_putih` atau `tempe_goreng` |
+| **Kelas** | Jenis benda yang dikenali AI, misalnya `nasi` atau `tempe` |
 | **Melatih (training)** | Proses AI belajar dari dataset |
 | **`best.pt`** | File hasil pelatihan, berisi "otak" AI yang sudah belajar |
 | **Google Colab** | Layanan Google untuk menjalankan kode Python di internet, termasuk GPU gratis |
@@ -334,4 +415,4 @@ Masih bingung? Catat **tulisan error-nya** (atau foto layar), lalu tanyakan ke p
   format respons API `/analyze`, dan cara perkiraan gram dihitung.
 - [Panduan pelabelan dan pelatihan](labelstudio/README.md): Label Studio, ekspor dataset, kalibrasi porsi,
   menambah kelas baru.
-- [Notebook pelatihan](colab/train_food_seg.ipynb): training YOLOv8-seg di Google Colab.
+- [Notebook pelatihan](colab/train_food_detect.ipynb): training YOLOv8 (deteksi kotak) di Google Colab.
