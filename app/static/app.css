@@ -138,6 +138,8 @@ h1, h2, h3, p { margin: 0; }
 
 /* Header alur scan */
 .flow-head { display: flex; flex-direction: column; gap: 12px; }
+.mascot { height: 56px; width: auto; flex-shrink: 0; pointer-events: none; }
+.home-logo { height: 40px; width: auto; flex-shrink: 0; }
 .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .steps span { height: 5px; border-radius: 3px; background: #dcd5eb; }
 .steps span.on { background: var(--primary); }

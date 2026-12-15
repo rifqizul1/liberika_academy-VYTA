@@ -275,13 +275,15 @@ function tabbar(active) {
     ${tab('home', ICON.home, 'Home')}${tab('history', ICON.history, 'History')}
     ${tab('dashboard', ICON.chart, 'Dashboard')}${tab('profile', ICON.user, 'Profile')}</nav>`;
 }
-function flowHead(title, step, back) {
+// Maskot dekoratif di kanan atas layar alur scan (pose 1–4)
+function mascot(pose) { return `<img class="mascot" src="/static/mascot_pose${pose}_web.png" alt="" aria-hidden="true">`; }
+function flowHead(title, step, back, pose) {
   const steps = [1, 2, 3, 4].map((n) => `<span class="${n <= step ? 'on' : ''}"></span>`).join('');
   const names = ['Photo', 'Identify foods', 'Check portions', 'Lunch nutrition'];
   return `<header class="flow-head">
-    <div class="row"><a class="icon-btn" href="#/${back}" aria-label="Back">${ICON.back}</a>
-      <div><h1 class="h1" style="font-size:18px" tabindex="-1">${esc(title)}</h1>
-      <p class="muted" style="font-size:12.5px">Step ${step} of 4 · ${names[step - 1]}</p></div></div>
+    <div class="between"><div class="row" style="min-width:0"><a class="icon-btn" href="#/${back}" aria-label="Back">${ICON.back}</a>
+      <div style="min-width:0"><h1 class="h1" style="font-size:18px" tabindex="-1">${esc(title)}</h1>
+      <p class="muted" style="font-size:12.5px">Step ${step} of 4 · ${names[step - 1]}</p></div></div>${mascot(pose)}</div>
     <div class="steps" role="progressbar" aria-label="Scan progress" aria-valuemin="1" aria-valuemax="4" aria-valuenow="${step}">${steps}</div>
   </header>`;
 }
@@ -407,9 +409,11 @@ function viewHome() {
 
   return `<main class="view">
     <header class="between">
-      <div><p class="small muted" style="font-weight:500">${esc(fmtDateLong(now))}</p>
-      <h1 class="h1" tabindex="-1">${esc(greet)}${name ? `, ${esc(name)}` : ''}</h1></div>
+      <div class="row" style="gap:10px;min-width:0">
       <a class="avatar" href="#/profile" aria-label="Open profile">${esc((name[0] || 'V').toUpperCase())}</a>
+      <div style="min-width:0"><p class="small muted" style="font-weight:500">${esc(fmtDateLong(now))}</p>
+      <h1 class="h1" tabindex="-1">${esc(greet)}${name ? `, ${esc(name)}` : ''}</h1></div></div>
+      <img class="home-logo" src="/static/logo_vyta_web.png" alt="VYTA">
     </header>
     ${todayCard}
     <section class="card stack" aria-labelledby="minggu" style="gap:12px">
@@ -434,7 +438,7 @@ function viewHome() {
 /* ---------- Scan (foto horizontal) ---------- */
 function viewScan() {
   const head = `<header class="scan-head"><a class="icon-btn" href="#/home" aria-label="Back to home">${ICON.back}</a>
-    <h1 style="font-size:17px;font-weight:700" tabindex="-1">${S.photo ? 'Photo preview' : 'Scan MBG lunch'}</h1><span style="width:44px"></span></header>`;
+    <h1 style="font-size:17px;font-weight:700" tabindex="-1">${S.photo ? 'Photo preview' : 'Scan MBG lunch'}</h1>${mascot(4)}</header>`;
   if (!S.photo) {
     return `<main class="view dark no-tabs" style="padding-bottom:28px">${head}
       <div class="viewfinder landscape guide"><div class="tray-guide" aria-hidden="true"></div>
@@ -534,7 +538,7 @@ function viewRecognition() {
   }).join('');
   const addOpts = S.foods.map((f) => `<button type="button" class="chip" data-action="add-item" data-arg="${esc(f.id)}">${esc(f.nama)}</button>`).join('');
 
-  return `<main class="view no-tabs">${flowHead('Recognition results', 2, 'scan')}
+  return `<main class="view no-tabs">${flowHead('Recognition results', 2, 'scan', 3)}
     <img class="result-img" src="${esc(d.image)}" alt="Tray photo with a color marker on each recognized food">
     <div class="note-info" role="note">${ICON.info}<p>AI results are <strong>estimates</strong>. Tap <strong>Edit</strong> if a food was recognized incorrectly.</p></div>
     ${d.unmatched.length ? `<div class="note-warn" role="note">${ICON.alert}<p>Detected but no nutrition data yet: ${esc(d.unmatched.join(', '))}.${d.savedForDataset ? ' The photo was saved to the training dataset.' : ''}</p></div>` : ''}
@@ -570,7 +574,7 @@ function viewPortion() {
           <button type="button" data-action="step" data-arg="${esc(it.uid)}|5" aria-label="Increase by 5 grams">${ICON.plus}</button>
         </div></div></div>`;
   }).join('');
-  return `<main class="view no-tabs">${flowHead('Adjust portions', 3, 'recognition')}
+  return `<main class="view no-tabs">${flowHead('Adjust portions', 3, 'recognition', 1)}
     <section class="total-card" aria-label="Running nutrition total" aria-live="polite">
       <div class="between" style="align-items:flex-end"><div><span style="font-size:13px;color:#e2d9f7;font-weight:600">Running total</span>
         <div class="big-num" style="font-size:32px">${fmt0(t.kcal)} <small>kcal</small></div></div><span class="pill">${fmt0(t.berat_g)} g</span></div>
@@ -639,7 +643,7 @@ function viewAnalysis() {
       <div class="grid-2" style="width:100%;gap:12px;margin-top:8px">
         <button type="button" class="btn btn-secondary" data-action="finish" data-arg="home">Go home</button>
         <button type="button" class="btn btn-primary" data-action="finish" data-arg="history">View history</button></div></div></div>` : '';
-  return `<main class="view no-tabs">${flowHead('Lunch nutrition', 4, 'portion')}
+  return `<main class="view no-tabs">${flowHead('Lunch nutrition', 4, 'portion', 2)}
     ${analysisBody(d.items, d.at)}
     <div class="bottom-bar"><button type="button" class="btn btn-primary" data-action="save" ${S.savedMealId ? 'disabled' : ''}>${ICON.save}Save today’s MBG lunch</button></div>
   </main>${saved}`;
